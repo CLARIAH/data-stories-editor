@@ -25,8 +25,8 @@ FRONTEND_PID=$!
 
 # 2. Open Firefox to your docs page in the background dit werkt niet misschien moet het 8080 worden wat ook de standaard is
 # echo "Opening documentation in Firefox..."
-# # open -a "Firefox" "http://localhost:80/docs" 
-# # open -a "Firefox" "http://localhost:80/get_data_stories" 
+open -a "Firefox" "http://localhost:8000/docs" 
+open -a "Firefox" "http://localhost:8000/datastories" 
 # open -a Firefox
 
 # 3. Start Service in the foreground (showing logs directly)
