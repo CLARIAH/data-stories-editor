@@ -3,6 +3,7 @@
 ## 12-11-2026
 
 - a more flexible configuration with .env file for port, devmode and datalocations, adapt it there
+- fixed start up script with curl test
 
 ## 16-10-2026
 
