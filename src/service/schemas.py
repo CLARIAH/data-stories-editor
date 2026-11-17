@@ -5,15 +5,22 @@ class UrlType(BaseModel):
     url: str
 
 
-class SettingStatus(BaseModel):
-    id: str
-    status: str
-
-
 class UserRights(BaseModel):
     uuid: str
     eppn: str
     rights: str
+
+
+class StatusSummary(BaseModel):
+    status: str
+    title: str
+    uuid: str
+    rights: list[UserRights]
+
+
+class SettingStatus(BaseModel):
+    status: str
+    id: str
 
 
 class DataStory(BaseModel):

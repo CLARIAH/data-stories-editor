@@ -17,9 +17,9 @@ from functions import (
     getNewId, createDataStoryFolder, removeFromDB,
     deleteDataStoryFolder,getDataStory, getDataStorySettings, fs_tree_to_dict,
     tooManyStories, createDataFolder, set_status, createDataStoriesDB, getDataStoriesDB,
-    getListUUIDs, updateModifiedDate, saveDataStory, uri_validator, get_setting_users, add_user_rights, revoke_user_rights,
+    getListUUIDs, updateModifiedDate, saveDataStory, uri_validator, get_setting_users, add_user_rights, revoke_user_rights, get_rights,
     save_user_rights_str, get_item_rights, get_message, datastory_exists_in_db)
-from request_types import (UrlType, SettingStatus, UserRights, DataStory, ResourceType)
+from schemas import (UrlType, SettingStatus, StatusSummary, UserRights, DataStory, ResourceType)
 from dependencies import authenticated_user
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -38,56 +38,132 @@ app.add_middleware(SessionMiddleware, secret_key='dkhkajhdlkhdkkk')
 app.add_middleware(CORSMiddleware, allow_origins=[ds_app_url], allow_credentials=True, allow_methods=['*'], allow_headers=['*'])
 app.include_router(auth_router)
 
-# @app.get("/")
-# def hello_world():
-#     retStruc = {"app": "CLARIAH Data Stories Service", "version": "1.0"}
-#     # jsonHeaders(response)
-#     return RedirectResponse("http://localhost/app")
 
 @app.post("/check_url")
 def check_url(data: UrlType):
     result = uri_validator(data.url)
     return {"status": result}
 
+
+###### SETTINGS ########
+
+## GET SETTINGS status and rights
+## Only status (publication status) with values 'P' (published) or 'D' (Draft)
+
 @app.get("/get_settings")
 async def settings(ds: str):
     return getDataStorySettings(ds)
+##
+# GET - Get complete story settings, status and rights, ask why the rights here?
+@app.get("/datastories/{ds}/settings", response_model=StatusSummary)
+async def get_story_settings(ds: str):
+    # Return  settings status, title, uuid, rights
+    return getDataStorySettings(ds)
+
+####################
+
+## SET SETTINGS
+## Change status (publication status) with values 'P' (published) or 'D' (Draft)
 
 @app.post('/set_settings')
 def set_settings(data: SettingStatus):
     result = set_status(data.id, data.status)
+    print(result)
+    return result
+##
+# PUT - Update story status/visibility, no change of rights here
+@app.put("/datastories/{ds}/settings")
+async def update_story_status(ds: str, status_data: SettingStatus):
+    # Update just the status field
+    result = set_status(ds, status_data.status)
     return result
 
-@app.get("/get_setting_users")
-def setting_users(ds: str, userdata: Annotated[dict | None, Depends(authenticated_user)]):
+
+####################
+
+
+
+# @app.get("/get_setting_users")
+# def setting_users(ds: str, userdata: Annotated[dict | None, Depends(authenticated_user)]):
+#     status = get_auth_status(userdata)
+#     result = get_setting_users(ds, status["eppn"])
+#     return result
+###
+# GET - Get users who can be added to this story (for settings UI)
+@app.get("/datastories/{ds}/settings/available-users")
+async def get_available_users_for_story(ds: str, userdata: Annotated[dict | None, Depends(authenticated_user)]):
+    # Return list of users who aren't already in this story
     status = get_auth_status(userdata)
     result = get_setting_users(ds, status["eppn"])
     return result
 
-@app.post("/save_user_rights")
-async def save_user_rights(data: UserRights, userdata: Annotated[dict | None, Depends(authenticated_user)]):
-    #data = await request.json()
+###### USER RIGHTS #####
+
+
+# GET - Get specific user's rights for a story  
+@app.get("/datastories/{ds}/rights/{eppn}")
+def get_user_rights(ds: str, eppn: str, userdata: Annotated[dict | None, Depends(authenticated_user)]):
+    # Return specific user's rights
     status = get_auth_status(userdata)
     if status["logged_in"] == "yes":
-        save_user_rights_str(data.uuid, data.eppn, data.rights)
+        rights = get_rights(ds, eppn)
+        return rights[0] if rights else {"rights": "-----"}
+    return {"rights": "-----"}
+
+
+# @app.post("/save_user_rights")
+# async def save_user_rights(data: UserRights, userdata: Annotated[dict | None, Depends(authenticated_user)]):
+#     #data = await request.json()
+#     status = get_auth_status(userdata)
+#     if status["logged_in"] == "yes":
+#         save_user_rights_str(data.uuid, data.eppn, data.rights)
+#     return {"status": "OK"}
+###
+# PUT - Set user rights for a story
+@app.put("/datastories/{ds}/rights/{eppn}")
+async def update_user_rights(ds: str, eppn: str, rights_data: dict, userdata: Annotated[dict | None, Depends(authenticated_user)]):
+    # Update specific user's rights
+    status = get_auth_status(userdata)
+    if status["logged_in"] == "yes":
+        save_user_rights_str(ds, eppn, rights_data.get("rights", "-----"))
     return {"status": "OK"}
 
-
-@app.get("/add_user_rights")
-def add_rights(ds: str, eppn: str, userdata: Annotated[dict | None, Depends(authenticated_user)]):
+# @app.get("/add_user_rights")
+# def add_rights(ds: str, eppn: str, userdata: Annotated[dict | None, Depends(authenticated_user)]):
+#     status = get_auth_status(userdata)
+#     if status["logged_in"] == "yes":
+#         add_user_rights(ds, eppn)
+#     return {"status": "OK"}
+###
+# PUT - Set user rights for a story
+@app.put("/datastories/{ds}/rights/{eppn}")
+def addUserRights(ds: str, eppn: str, userdata: Annotated[dict | None, Depends(authenticated_user)]):
+    # Update specific user's rights
     status = get_auth_status(userdata)
     if status["logged_in"] == "yes":
         add_user_rights(ds, eppn)
     return {"status": "OK"}
 
-@app.get("/revoke_user_rights")
-def revoke_rights(ds: str, eppn: str, userdata: Annotated[dict | None, Depends(authenticated_user)]):
+# @app.get("/revoke_user_rights")
+# def revoke_rights(ds: str, eppn: str, userdata: Annotated[dict | None, Depends(authenticated_user)]):
+#     status = get_auth_status(userdata)
+#     if status["logged_in"] == "yes":
+#         revoke_user_rights(ds, eppn)
+#     return {"status": "OK"}
+###
+# DELETE - Remove user access to story
+@app.delete("/datastories/{ds}/rights/{eppn}")
+def remove_user_rights(ds: str, eppn: str, userdata: Annotated[dict | None, Depends(authenticated_user)]):
+    # Remove user's access completely
     status = get_auth_status(userdata)
     if status["logged_in"] == "yes":
         revoke_user_rights(ds, eppn)
     return {"status": "OK"}
 
-# hier moet de sqllite database bevraagd worden, om de lijstpagina te genereren
+
+###### DATA STORIES #######
+
+# sqllite database needed for list generation 
 @app.get("/datastories")
 async def get_DataStories(userdata: Annotated[dict | None, Depends(authenticated_user)]):
     status = 'OK'
@@ -100,12 +176,11 @@ async def get_DataStories(userdata: Annotated[dict | None, Depends(authenticated
     return response
 
 
-# een datastory is een complete json file, ik hoef geen structuur te parsen
+# a datastory is a complete json file, no need the parse the structure
 @app.get("/datastories/{ds}")
 async def get_datastory(ds: str, userdata: Annotated[dict | None, Depends(authenticated_user)]):
     datastory = {}
     uuid = ds
-
 
     listUUIDS = getListUUIDs()
     # print(listUUIDS)

@@ -1,5 +1,14 @@
 # Changelog MvdP
 
+## 17-11-2026
+
+- refactor endpoints about settings after discussion with RZ about the structure of it
+- schemas.py instead of request_type.py 
+
+## 13-11-2026
+
+- clarification about rights and settings by RZ
+
 ## 12-11-2026
 
 - a more flexible configuration with .env file for port, devmode and datalocations, adapt it there
@@ -7,12 +16,7 @@
 
 ## 16-10-2026
 
-- refactoren naamgeving gedecoreerde functies tbv Swagger
-- herbekijken van alles
-- refactoren
-- leren van fastAPI, typing, pydantic
-- vscode editor aanpassen
-
+- learn again and refactor
 
 ## 4-9-2026
 
