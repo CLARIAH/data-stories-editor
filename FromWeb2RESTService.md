@@ -9,7 +9,7 @@
     @app.get("/datastories")
     async def getDataStories(userdata: Annotated[dict | None, Depends(authenticated_user)]):
 
-## enkele data story
+## single data story
 
     @app.get("/get_item")
     async def get_item(ds: str, userdata: Annotated[dict | None, Depends(authenticated_user)]):
@@ -43,7 +43,7 @@
     @app.put("/datastories/{ds}")
     async def updateDataStory(ds:UUID, request: Request):
 
-## upload resource behorende bij een data story
+## upload resource part of a data story
 
 
     @app.post('/upload')
@@ -52,4 +52,19 @@
     @app.post("/datastories/{datastory_id}/resources")
     async def upload_resource(datastory_id: UUID, file: UploadFile = File(...)):
 
+## get settings
 
+
+    @app.get("/get_settings")
+    async def settings(ds: str):
+
+    @app.get("/datastories/{ds}/settings/status/", response_model=StatusSummary)
+    async def get_story_settings(ds: str):
+
+## set settings
+
+    @app.post('/set_settings')
+    def set_settings(data: SettingStatus):
+
+    @app.put("/datastories/{ds}/settings")
+    async def update_story_status(data: SettingStatus):

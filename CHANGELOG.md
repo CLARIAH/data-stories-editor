@@ -4,6 +4,8 @@
 
 - refactor endpoints about settings after discussion with RZ about the structure of it
 - schemas.py instead of request_type.py 
+- with construction in createDataStoriesDB (but is it used somewhere?   )
+- 
 
 ## 13-11-2026
 

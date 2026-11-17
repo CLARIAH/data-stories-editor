@@ -19,7 +19,7 @@ from functions import (
     tooManyStories, createDataFolder, set_status, createDataStoriesDB, getDataStoriesDB,
     getListUUIDs, updateModifiedDate, saveDataStory, uri_validator, get_setting_users, add_user_rights, revoke_user_rights, get_rights,
     save_user_rights_str, get_item_rights, get_message, datastory_exists_in_db)
-from schemas import (UrlType, SettingStatus, StatusSummary, UserRights, DataStory, ResourceType)
+from schemas import (UrlType, SettingStatus, StatusSummary, PublicationStatus, UserRights, DataStory, ResourceType)
 from dependencies import authenticated_user
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -54,8 +54,8 @@ def check_url(data: UrlType):
 async def settings(ds: str):
     return getDataStorySettings(ds)
 ##
-# GET - Get complete story settings, status and rights, ask why the rights here?
-@app.get("/datastories/{ds}/settings", response_model=StatusSummary)
+# GET - Get complete story settings, status and rights, ask why the rights here, is it used somewhere? Should the endpoint be @app.get("/datastories/{ds}/settings/ ?
+@app.get("/datastories/{ds}/settings/status/", response_model=StatusSummary)
 async def get_story_settings(ds: str):
     # Return  settings status, title, uuid, rights
     return getDataStorySettings(ds)
@@ -68,14 +68,12 @@ async def get_story_settings(ds: str):
 @app.post('/set_settings')
 def set_settings(data: SettingStatus):
     result = set_status(data.id, data.status)
-    print(result)
     return result
 ##
 # PUT - Update story status/visibility, no change of rights here
 @app.put("/datastories/{ds}/settings")
-async def update_story_status(ds: str, status_data: SettingStatus):
-    # Update just the status field
-    result = set_status(ds, status_data.status)
+async def update_story_status(data: SettingStatus):
+    result = set_status(data.id, data.status)
     return result
 
 
@@ -83,11 +81,11 @@ async def update_story_status(ds: str, status_data: SettingStatus):
 
 
 
-# @app.get("/get_setting_users")
-# def setting_users(ds: str, userdata: Annotated[dict | None, Depends(authenticated_user)]):
-#     status = get_auth_status(userdata)
-#     result = get_setting_users(ds, status["eppn"])
-#     return result
+@app.get("/get_setting_users")
+def setting_users(ds: str, userdata: Annotated[dict | None, Depends(authenticated_user)]):
+    status = get_auth_status(userdata)
+    result = get_setting_users(ds, status["eppn"])
+    return result
 ###
 # GET - Get users who can be added to this story (for settings UI)
 @app.get("/datastories/{ds}/settings/available-users")

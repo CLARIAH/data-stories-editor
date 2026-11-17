@@ -27,30 +27,31 @@ def uri_validator(x):
         return 0
 
 def createDataStoriesDB():
-    # if not os.path.exists(data):
-    #     os.makedirs(data)
+    db_path = f"{DATA_LOCATION}/datastories.db"
 
-    con = sl.connect(DATA_LOCATION + '/datastories.db')
-    cur = con.cursor()   
-    cur.execute("""
+    with sl.connect(db_path) as con:
+        con.execute("""
             CREATE TABLE IF NOT EXISTS stories (
-                id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-                uuid TEXT,
-                status TEXT DEFAULT 'draft',
-                owner TEXT,
+                id       INTEGER PRIMARY KEY AUTOINCREMENT,
+                uuid     TEXT,
+                status   TEXT DEFAULT 'draft',
+                owner    TEXT,
                 filename TEXT,
-                created TEXT,chan
+                created  TEXT,
                 modified TEXT,
-                store TEXT,
-                title TEXT
-            );
-        """) 
-    con.commit()
-    cur.close()
-    con.close()
+                store    TEXT,
+                title    TEXT
+            )
+        """)
 
 def get_setting_users(uuid, eppn):
-    sql = "select v.email, v.eppn from visitors v where v.eppn not in (select r.eppn from rights r where story_uuid = ?) and v.eppn is not ? order by email"
+    sql = """
+        SELECT v.email, v.eppn FROM visitors v 
+        WHERE v.eppn NOT IN 
+            (SELECT r.eppn FROM rights r 
+            WHERE story_uuid = ?) AND v.eppn IS NOT ?
+            ORDER BY email
+         """       
     values = (uuid, eppn)
     result = fetch_data(sql, values)
     return result

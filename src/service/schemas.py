@@ -1,5 +1,5 @@
 from pydantic import Json, BaseModel
-
+from enum import Enum
 
 class UrlType(BaseModel):
     url: str
@@ -23,13 +23,17 @@ class SettingStatus(BaseModel):
     id: str
 
 
+class PublicationStatus(str, Enum):
+    P = "P"
+    D = "D"
+
+
 class DataStory(BaseModel):
     datastory_id: str
     datastory_title: str
     datastory_file: str
 
 
-from enum import Enum
 
 class ResourceType(str, Enum):
     images = "images"

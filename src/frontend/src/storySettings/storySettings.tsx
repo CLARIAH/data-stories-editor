@@ -19,7 +19,10 @@ function StorySettings() {
 
 
     async function get_settings(store) {
-        const response = await fetch(API_URL + 'get_settings?ds=' + store);
+        // const response = await fetch(API_URL + 'get_settings?ds=' + store); OLD
+
+        const response = await fetch(API_URL + 'datastories/' + store + '/settings/status/');
+
         const data = await response.json();
         setStatus(data.status);
         setTitle(data.title);
@@ -27,11 +30,29 @@ function StorySettings() {
         setLoading(false);
     }
 
+
+
+    // async function saveOLD() {
+    //     const jsonStruc = {"id": store, "status": status}
+    //     //console.log(jsonStruc);
+    //     const result = await fetch(API_URL + 'set_settings', {
+    //         method: 'POST',
+    //         headers: {
+    //             'Accept': 'application/json',
+    //             'Content-Type': 'application/json'
+    //         },
+    //         body: JSON.stringify(jsonStruc)
+    //     });
+    //     const res = await result.json()
+    //     navigate("/");
+    // }
+
+
     async function save() {
         const jsonStruc = {"id": store, "status": status}
         //console.log(jsonStruc);
-        const result = await fetch(API_URL + 'set_settings', {
-            method: 'POST',
+        const result = await fetch(API_URL + 'datastories/' + store + '/settings/',  {
+            method: 'PUT',
             headers: {
                 'Accept': 'application/json',
                 'Content-Type': 'application/json'
@@ -40,7 +61,7 @@ function StorySettings() {
         });
         const res = await result.json()
         navigate("/");
-    }
+    }    
 
     const reload = () => {
         setLoading(true);
