@@ -51,7 +51,7 @@ def check_url(data: UrlType):
 ## Only status (publication status) with values 'P' (published) or 'D' (Draft)
 
 @app.get("/get_settings")
-async def settings(ds: str):
+async def settings_legacy(ds: str):
     return getDataStorySettings(ds)
 ##
 # GET - Get complete story settings, status and rights, ask why the rights here, is it used somewhere? Should the endpoint be @app.get("/datastories/{ds}/settings/ ?
@@ -60,13 +60,12 @@ async def get_story_settings(ds: str):
     # Return  settings status, title, uuid, rights
     return getDataStorySettings(ds)
 
-####################
 
 ## SET SETTINGS
 ## Change status (publication status) with values 'P' (published) or 'D' (Draft)
 
 @app.post('/set_settings')
-def set_settings(data: SettingStatus):
+def set_settings_legacy(data: SettingStatus):
     result = set_status(data.id, data.status)
     return result
 ##
@@ -77,12 +76,9 @@ async def update_story_status(data: SettingStatus):
     return result
 
 
-####################
-
-
 
 @app.get("/get_setting_users")
-def setting_users(ds: str, userdata: Annotated[dict | None, Depends(authenticated_user)]):
+def setting_users_legacy(ds: str, userdata: Annotated[dict | None, Depends(authenticated_user)]):
     status = get_auth_status(userdata)
     result = get_setting_users(ds, status["eppn"])
     return result
@@ -99,25 +95,26 @@ async def get_available_users_for_story(ds: str, userdata: Annotated[dict | None
 
 
 # GET - Get specific user's rights for a story  
-@app.get("/datastories/{ds}/rights/{eppn}")
-def get_user_rights(ds: str, eppn: str, userdata: Annotated[dict | None, Depends(authenticated_user)]):
-    # Return specific user's rights
-    status = get_auth_status(userdata)
-    if status["logged_in"] == "yes":
-        rights = get_rights(ds, eppn)
-        return rights[0] if rights else {"rights": "-----"}
-    return {"rights": "-----"}
-
-
-# @app.post("/save_user_rights")
-# async def save_user_rights(data: UserRights, userdata: Annotated[dict | None, Depends(authenticated_user)]):
-#     #data = await request.json()
+# @app.get("/datastories/{ds}/rights/{eppn}")
+# def get_user_rights(ds: str, eppn: str, userdata: Annotated[dict | None, Depends(authenticated_user)]):
+#     # Return specific user's rights
 #     status = get_auth_status(userdata)
 #     if status["logged_in"] == "yes":
-#         save_user_rights_str(data.uuid, data.eppn, data.rights)
-#     return {"status": "OK"}
+#         rights = get_rights(ds, eppn)
+#         return rights[0] if rights else {"rights": "-----"}
+#     return {"rights": "-----"}
+
+### SET USER RIGHTS FOR A STORY
+
+@app.post("/save_user_rights")
+async def save_user_rights_LEGACY(data: UserRights, userdata: Annotated[dict | None, Depends(authenticated_user)]):
+    #data = await request.json()
+    status = get_auth_status(userdata)
+    if status["logged_in"] == "yes":
+        save_user_rights_str(data.uuid, data.eppn, data.rights)
+    return {"status": "OK"}
 ###
-# PUT - Set user rights for a story
+# PUT - Set user rights for a story (update)
 @app.put("/datastories/{ds}/rights/{eppn}")
 async def update_user_rights(ds: str, eppn: str, rights_data: dict, userdata: Annotated[dict | None, Depends(authenticated_user)]):
     # Update specific user's rights
@@ -126,28 +123,33 @@ async def update_user_rights(ds: str, eppn: str, rights_data: dict, userdata: An
         save_user_rights_str(ds, eppn, rights_data.get("rights", "-----"))
     return {"status": "OK"}
 
-# @app.get("/add_user_rights")
-# def add_rights(ds: str, eppn: str, userdata: Annotated[dict | None, Depends(authenticated_user)]):
-#     status = get_auth_status(userdata)
-#     if status["logged_in"] == "yes":
-#         add_user_rights(ds, eppn)
-#     return {"status": "OK"}
+### INSERT USER RIGHTS FOR A STORY (add)
+
+@app.get("/add_user_rights")
+def add_rights_LEGACY(ds: str, eppn: str, userdata: Annotated[dict | None, Depends(authenticated_user)]):
+    status = get_auth_status(userdata)
+    if status["logged_in"] == "yes":
+        add_user_rights(ds, eppn)
+    return {"status": "OK"}
 ###
 # PUT - Set user rights for a story
 @app.put("/datastories/{ds}/rights/{eppn}")
-def addUserRights(ds: str, eppn: str, userdata: Annotated[dict | None, Depends(authenticated_user)]):
+def add_User_Rights(ds: str, eppn: str, userdata: Annotated[dict | None, Depends(authenticated_user)]):
     # Update specific user's rights
     status = get_auth_status(userdata)
     if status["logged_in"] == "yes":
         add_user_rights(ds, eppn)
     return {"status": "OK"}
 
-# @app.get("/revoke_user_rights")
-# def revoke_rights(ds: str, eppn: str, userdata: Annotated[dict | None, Depends(authenticated_user)]):
-#     status = get_auth_status(userdata)
-#     if status["logged_in"] == "yes":
-#         revoke_user_rights(ds, eppn)
-#     return {"status": "OK"}
+
+### REMOVE USER RIGHT FOR A STORY
+
+@app.get("/revoke_user_rights")
+def revoke_rights_LEGACY(ds: str, eppn: str, userdata: Annotated[dict | None, Depends(authenticated_user)]):
+    status = get_auth_status(userdata)
+    if status["logged_in"] == "yes":
+        revoke_user_rights(ds, eppn)
+    return {"status": "OK"}
 ###
 # DELETE - Remove user access to story
 @app.delete("/datastories/{ds}/rights/{eppn}")

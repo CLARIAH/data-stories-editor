@@ -1,11 +1,16 @@
 # Changelog MvdP
 
+## 1-12-2026
+
+- endpoint rights, keep the old endpoints for a while
+- TODO need eppn file for authentication testing
+
 ## 17-11-2026
 
 - refactor endpoints about settings after discussion with RZ about the structure of it
 - schemas.py instead of request_type.py 
 - with construction in createDataStoriesDB (but is it used somewhere?   )
-- 
+- sometimes 307 PUT settings? TODO
 
 ## 13-11-2026
 

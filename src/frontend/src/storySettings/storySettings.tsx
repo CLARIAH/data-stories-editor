@@ -19,7 +19,7 @@ function StorySettings() {
 
 
     async function get_settings(store) {
-        // const response = await fetch(API_URL + 'get_settings?ds=' + store); OLD
+        // const response = await fetch(API_URL + 'get_settings?ds=' + store);
 
         const response = await fetch(API_URL + 'datastories/' + store + '/settings/status/');
 
@@ -31,6 +31,7 @@ function StorySettings() {
     }
 
 
+    
 
     // async function saveOLD() {
     //     const jsonStruc = {"id": store, "status": status}

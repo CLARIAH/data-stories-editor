@@ -1,7 +1,7 @@
 # API CHANGES
 
 
-## lijst data stories
+## list data stories
 
     @app.get("/get_data_stories")
     async def getDataStories(userdata: Annotated[dict | None, Depends(authenticated_user)]):
