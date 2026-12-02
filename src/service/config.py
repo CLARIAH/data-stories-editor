@@ -18,4 +18,11 @@ ds_app_url = os.environ.get("APP_DOMAIN", "http://localhost:3000")
 
 # Environment & server settings
 DEV_MODE = os.environ.get("DEV_MODE", "true").lower() == "true"
-PORT = int(os.environ.get("PORT", 8000 if DEV_MODE else 80))
+# DEV_MODE = "false"
+
+# PORT = int(os.environ.get("PORT", 8000 if DEV_MODE else 80))
+PORT = int(os.getenv("PORT", "80"))
+
+# PORT = int(os.environ.get("PORT", 8000 if DEV_MODE else 80))
+
+

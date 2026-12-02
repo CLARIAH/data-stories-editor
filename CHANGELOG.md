@@ -1,5 +1,9 @@
 # Changelog MvdP
 
+## 2-12-2026
+
+- trouble with oidc
+
 ## 1-12-2026
 
 - endpoint rights, keep the old endpoints for a while

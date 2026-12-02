@@ -5,7 +5,9 @@ set -e
 
 # Store the root project directory absolute path
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# PORT="${PORT:-8000}"
 PORT="${PORT:-8000}"
+
 
 # Function to stop background processes when script exits or is killed (Ctrl+C)
 cleanup() {
