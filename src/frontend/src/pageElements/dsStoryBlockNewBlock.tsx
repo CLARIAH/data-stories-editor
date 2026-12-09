@@ -188,6 +188,13 @@ function StoryBlockNew({prevId, dataStoryData, setCurrentEditBlock, setDataStory
                         <button className="newBlockOptionBtn" onClick={() => addNew('sparql')}>SPARQL</button>
                     </div>
                 </div>
+                <div>
+                    <strong>Data</strong>
+                    <div>
+                        <button className="newBlockOptionBtn" onClick={() => addNew('sparql')}>CSV</button>
+
+                    </div>
+                </div>
 
                 <div>
                     <div>

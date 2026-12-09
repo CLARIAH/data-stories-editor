@@ -1,9 +1,16 @@
-import React, {useState} from "react";
+import React, {useEffect, useState} from "react";
 import ProvenanceElement from "./provenanceElement";
 import MetadataElement from "./metaDataElement";
 import {API_URL} from "../misc/functions";
 
-function ImageElement({block, changeStyle, setCurrentEditBlock, uuid, writeStory, setWriteStory}: { block: object, changeStyle: Function, setCurrentEditBlock: Function, uuid: string , writeStory: Boolean, setWriteStory: Function}) {
+function ImageElement({block, changeStyle, setCurrentEditBlock, uuid, writeStory, setWriteStory}: {
+    block: object,
+    changeStyle: Function,
+    setCurrentEditBlock: Function,
+    uuid: string,
+    writeStory: Boolean,
+    setWriteStory: Function
+}) {
     const [caption, setCaption] = useState<string>(block["ds:Metadata"]["dct:title"]["_text"]);
     const [url, setUrl] = useState<string>(block["_attributes"]["href"]);
     const [provenance, setProvenance] = useState(block["ds:Provenance"]);
@@ -28,7 +35,6 @@ function ImageElement({block, changeStyle, setCurrentEditBlock, uuid, writeStory
     }
 
 
-
     function saveBlock() {
         if (file) {
             const formData = new FormData();
@@ -46,7 +52,7 @@ function ImageElement({block, changeStyle, setCurrentEditBlock, uuid, writeStory
                 .catch((err) => console.error(err));
         } else {
             if (url !== "") {
-               writeToBlock(url, caption);
+                writeToBlock(url, caption);
             } else {
                 alert("No image added!");
             }
@@ -56,35 +62,54 @@ function ImageElement({block, changeStyle, setCurrentEditBlock, uuid, writeStory
     function writeToBlock(wUrl, wCaption) {
         block["_attributes"]["href"] = wUrl;
         block["ds:Metadata"]["dct:title"]["_text"] = wCaption;
+        block["ds:Provenance"] = provenance;
         changeStyle();
         setWriteStory(!writeStory);
         //setCurrentEditBlock({"block_id": ""});
     }
 
+    useEffect(() => {
+        console.log('effect:');
+        console.log(provenance);
+        setWriteStory(!writeStory);
+    }, [provenance]);
 
     return (
         <div>
             {editorStatus === "data" && <div>
                 <div className="editorPanel">
-                <button className="editorPanelBtn" onClick={() => {setEditorStatus("metadata")}}>Metadata</button>
-                <button className="editorPanelBtn" onClick={() => {setEditorStatus("provenance")}}>Provenance</button>
-            </div>
-            <h1>Select or upload image</h1>
-            <div className="editorWrapper">
-                <h4>Caption</h4>
-                <input type="text" id="caption" defaultValue={caption} size={200} onChange={handleChange}/>
-                <input type="hidden" id="uuid" value={uuid}/>
-                <h4>Image URL</h4>
-                <input type="text" id="url" defaultValue={url} size={200} onChange={handleChange}/>
-                <h4>Or upload image</h4>
-                <input type="file" id="img" onChange={handleChange}/>
-                <div className="commentSaveBtn">
-                    <button className="rowBtn" onClick={saveBlock}>Save block</button>
-                    <button onClick={() => {changeStyle()}}>Dismiss</button>
+                    <button className="editorPanelBtn" onClick={() => {
+                        setEditorStatus("metadata")
+                    }}>Metadata
+                    </button>
+                    <button className="editorPanelBtn" onClick={() => {
+                        setEditorStatus("provenance")
+                    }}>Provenance
+                    </button>
                 </div>
-            </div></div>}
-                {editorStatus === "provenance" && <ProvenanceElement provenanceBlock={block["ds:Provenance"]} setP={setProvenance} setEditorStatus={setEditorStatus}/>}
-                {editorStatus === "metadata" && <MetadataElement setEditorStatus={setEditorStatus} metadata={block["ds:Metadata"]}/>}
+                <h1>Select or upload image</h1>
+                <div className="editorWrapper">
+                    <h4>Caption</h4>
+                    <input type="text" id="caption" defaultValue={caption} size={200} onChange={handleChange}/>
+                    <input type="hidden" id="uuid" value={uuid}/>
+                    <h4>Image URL</h4>
+                    <input type="text" id="url" defaultValue={url} size={200} onChange={handleChange}/>
+                    <h4>Or upload image</h4>
+                    <input type="file" id="img" onChange={handleChange}/>
+                    <div className="commentSaveBtn">
+                        <button className="rowBtn" onClick={saveBlock}>Save block</button>
+                        <button onClick={() => {
+                            changeStyle()
+                        }}>Dismiss
+                        </button>
+                    </div>
+                </div>
+            </div>}
+            {editorStatus === "provenance" &&
+                <ProvenanceElement provenanceBlock={provenance} setProvenance={setProvenance}
+                                   setEditorStatus={setEditorStatus}/>}
+            {editorStatus === "metadata" &&
+                <MetadataElement setEditorStatus={setEditorStatus} metadata={block["ds:Metadata"]}/>}
         </div>
     )
 }

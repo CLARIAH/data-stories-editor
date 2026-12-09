@@ -38,6 +38,8 @@ function FrameElement({block, changeStyle, writeStory, setWriteStory}: { block: 
     function writeToBlock(wUrl, wCaption) {
         block["_attributes"]["href"] = wUrl;
         block["ds:Metadata"]["dct:title"]["_text"] = wCaption;
+        block["ds:Provenance"] = provenance;
+        console.log(provenance);
         changeStyle();
     }
 
@@ -77,7 +79,7 @@ function FrameElement({block, changeStyle, writeStory, setWriteStory}: { block: 
                     </div>
                 </div>
             </div>}
-            {editorStatus === "provenance" && <ProvenanceElement provenanceBlock={block["ds:Provenance"]} setP={setProvenance} setEditorStatus={setEditorStatus}/>}
+            {editorStatus === "provenance" && <ProvenanceElement provenanceBlock={provenance} setP={setProvenance} setEditorStatus={setEditorStatus}/>}
             {editorStatus === "metadata" && <MetadataElement setEditorStatus={setEditorStatus} metadata={block["ds:Metadata"]}/>}
         </div>
     )

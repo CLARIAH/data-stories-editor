@@ -166,6 +166,8 @@ export function textFields(block) {
     for (let key in block) {
         retObj[key] = wrapText(block[key]);
     }
+    //console.log('Waarden zoals in JSON');
+    //console.log(retObj);
     return retObj;
 }
 

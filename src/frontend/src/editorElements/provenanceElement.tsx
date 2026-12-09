@@ -5,7 +5,11 @@ import FieldGroupElement from "./fieldGroupElement";
 import FieldElement from "./fieldElement";
 
 
-export default function ProvenanceElement({provenanceBlock, setP, setEditorStatus}: {provenanceBlock: object, setP: Function, setEditorStatus: Function}) {
+export default function ProvenanceElement({provenanceBlock, setProvenance, setEditorStatus}: {
+    provenanceBlock: object,
+    setProvenance: Function,
+    setEditorStatus: Function
+}) {
     const [provValues, setProvValues] = useState(provenanceBlock);
     //const [refresh, setRefresh] = useState(true);
     const provKeys = Object.keys(provenanceFields);
@@ -20,7 +24,9 @@ export default function ProvenanceElement({provenanceBlock, setP, setEditorStatu
 
     function saveProv() {
         const prov = textFields(fields);
-        setP(prov);
+        setProvenance(prov);
+        console.log('Values');
+        console.log(prov);
         setEditorStatus("data");
     }
 
@@ -30,20 +36,28 @@ export default function ProvenanceElement({provenanceBlock, setP, setEditorStatu
             <h1>Provenance current block</h1>
             <div style={{margin: 20}}>
                 {provKeys.map((key) => {
-                    //if (provenanceBlock[key] === undefined)
-                    //{
-                    //return (
-                        //<FieldElement fieldname={key} fields={[]} fieldStruc={provenanceFields} changeValues={changeFields}/>
-                    //)} else {
+                    if (provenanceBlock[key] === undefined) {
                         return (
-                        <FieldElement fieldname={key} fields={fields} fieldStruc={provenanceFields} changeValues={changeFields}/>
+                            <FieldElement fieldname={key} fields={[]} fieldStruc={provenanceFields}
+                                          changeValues={changeFields}/>
                         )
-                    //}
+                    } else {
+                        return (
+                            <FieldElement fieldname={key} fields={fields} fieldStruc={provenanceFields}
+                                          changeValues={changeFields}/>
+                        )
+                    }
                 })}
             </div>
             <div>
-                <button className="editorPanelBtn" onClick={() => {saveProv()}}>Save</button>
-                <button className="editorPanelBtn" onClick={() => {setEditorStatus("data")}}>Dismiss</button>
+                <button className="editorPanelBtn" onClick={() => {
+                    saveProv()
+                }}>Save
+                </button>
+                <button className="editorPanelBtn" onClick={() => {
+                    setEditorStatus("data")
+                }}>Dismiss
+                </button>
             </div>
         </div>
     )
