@@ -41,7 +41,7 @@
     async def updateDataStory(request: Request):
 
     @app.put("/datastories/{ds}")
-    async def updateDataStory(ds:UUID, request: Request):
+    async def update_DataStory(ds:UUID, request: Request, userdata: Annotated[dict | None, Depends(authenticated_user)])
 
 ## upload resource part of a data story
 
@@ -53,7 +53,6 @@
     async def upload_resource(datastory_id: UUID, file: UploadFile = File(...)):
 
 ## get settings
-
 
     @app.get("/get_settings")
     async def settings(ds: str):
@@ -68,3 +67,38 @@
 
     @app.put("/datastories/{ds}/settings")
     async def update_story_status(data: SettingStatus):
+
+    
+## get settings users
+
+    @app.get("/get_setting_users")
+    def setting_users(ds: str, userdata: Annotated[dict | None, Depends(authenticated_user)])
+
+    @app.get("/datastories/{ds}/settings/available-users")
+    async def get_available_users_for_story(ds: str, userdata: Annotated[dict | None, Depends(authenticated_user)]):
+
+
+## set user rights for a story (update)
+
+    @app.post("/save_user_rights")
+    async def save_user_rights(data: UserRights, userdata: Annotated[dict | None, Depends(authenticated_user)]):
+
+    @app.put("/datastories/{ds}/rights/{eppn}")
+    async def update_user_rights(ds: str, eppn: str, rights_data: dict, userdata: Annotated[dict | None, Depends(authenticated_user)]):
+   
+## Insert user rights for a story (add)
+
+    @app.get("/add_user_rights")
+    def add_rights(ds: str, eppn: str, userdata: Annotated[dict | None, Depends(authenticated_user)])
+
+    @app.put("/datastories/{ds}/rights/{eppn}")
+    def add_User_Rights(ds: str, eppn: str, userdata: Annotated[dict | None, Depends(authenticated_user)]):
+   
+## remove user rights for a story
+
+    @app.get("/revoke_user_rights")
+    def revoke_rights(ds: str, eppn: str, userdata: Annotated[dict | None, Depends(authenticated_user)]):
+
+    @app.delete("/datastories/{ds}/rights/{eppn}")
+    def remove_user_rights(ds: str, eppn: str, userdata: Annotated[dict | None, Depends(authenticated_user)]):
+

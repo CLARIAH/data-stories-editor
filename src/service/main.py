@@ -50,39 +50,20 @@ def check_url(data: UrlType):
 ## GET SETTINGS status and rights
 ## Only status (publication status) with values 'P' (published) or 'D' (Draft)
 
-@app.get("/get_settings")
-async def settings_legacy(ds: str):
-    return getDataStorySettings(ds)
-##
-# GET - Get complete story settings, status and rights, ask why the rights here, is it used somewhere? Should the endpoint be @app.get("/datastories/{ds}/settings/ ?
+# GET - Get complete story settings, status (but also rights?)
 @app.get("/datastories/{ds}/settings/status/", response_model=StatusSummary)
 async def get_story_settings(ds: str):
     # Return  settings status, title, uuid, rights
     return getDataStorySettings(ds)
 
-
 ## SET SETTINGS
 ## Change status (publication status) with values 'P' (published) or 'D' (Draft)
-
-@app.post('/set_settings')
-def set_settings_legacy(data: SettingStatus):
-    result = set_status(data.id, data.status)
-    return result
-##
 # PUT - Update story status/visibility, no change of rights here
 @app.put("/datastories/{ds}/settings")
 async def update_story_status(data: SettingStatus):
     result = set_status(data.id, data.status)
     return result
 
-
-
-@app.get("/get_setting_users")
-def setting_users_legacy(ds: str, userdata: Annotated[dict | None, Depends(authenticated_user)]):
-    status = get_auth_status(userdata)
-    result = get_setting_users(ds, status["eppn"])
-    return result
-###
 # GET - Get users who can be added to this story (for settings UI)
 @app.get("/datastories/{ds}/settings/available-users")
 async def get_available_users_for_story(ds: str, userdata: Annotated[dict | None, Depends(authenticated_user)]):
@@ -94,7 +75,7 @@ async def get_available_users_for_story(ds: str, userdata: Annotated[dict | None
 ###### USER RIGHTS #####
 
 
-# GET - Get specific user's rights for a story  
+# GET - Get specific user's rights for a story  WAS NOT AVAILABLE
 # @app.get("/datastories/{ds}/rights/{eppn}")
 # def get_user_rights(ds: str, eppn: str, userdata: Annotated[dict | None, Depends(authenticated_user)]):
 #     # Return specific user's rights
@@ -105,15 +86,6 @@ async def get_available_users_for_story(ds: str, userdata: Annotated[dict | None
 #     return {"rights": "-----"}
 
 ### SET USER RIGHTS FOR A STORY
-
-@app.post("/save_user_rights")
-async def save_user_rights_LEGACY(data: UserRights, userdata: Annotated[dict | None, Depends(authenticated_user)]):
-    #data = await request.json()
-    status = get_auth_status(userdata)
-    if status["logged_in"] == "yes":
-        save_user_rights_str(data.uuid, data.eppn, data.rights)
-    return {"status": "OK"}
-###
 # PUT - Set user rights for a story (update)
 @app.put("/datastories/{ds}/rights/{eppn}")
 async def update_user_rights(ds: str, eppn: str, rights_data: dict, userdata: Annotated[dict | None, Depends(authenticated_user)]):
@@ -124,14 +96,6 @@ async def update_user_rights(ds: str, eppn: str, rights_data: dict, userdata: An
     return {"status": "OK"}
 
 ### INSERT USER RIGHTS FOR A STORY (add)
-
-@app.get("/add_user_rights")
-def add_rights_LEGACY(ds: str, eppn: str, userdata: Annotated[dict | None, Depends(authenticated_user)]):
-    status = get_auth_status(userdata)
-    if status["logged_in"] == "yes":
-        add_user_rights(ds, eppn)
-    return {"status": "OK"}
-###
 # PUT - Set user rights for a story
 @app.put("/datastories/{ds}/rights/{eppn}")
 def add_User_Rights(ds: str, eppn: str, userdata: Annotated[dict | None, Depends(authenticated_user)]):
@@ -143,14 +107,6 @@ def add_User_Rights(ds: str, eppn: str, userdata: Annotated[dict | None, Depends
 
 
 ### REMOVE USER RIGHT FOR A STORY
-
-@app.get("/revoke_user_rights")
-def revoke_rights_LEGACY(ds: str, eppn: str, userdata: Annotated[dict | None, Depends(authenticated_user)]):
-    status = get_auth_status(userdata)
-    if status["logged_in"] == "yes":
-        revoke_user_rights(ds, eppn)
-    return {"status": "OK"}
-###
 # DELETE - Remove user access to story
 @app.delete("/datastories/{ds}/rights/{eppn}")
 def remove_user_rights(ds: str, eppn: str, userdata: Annotated[dict | None, Depends(authenticated_user)]):
@@ -246,7 +202,7 @@ def delete_Datastory(ds: UUID, userdata: Annotated[dict | None, Depends(authenti
 # UPDATE a DATASTORY
 
 @app.put("/datastories/{ds}")
-async def update_DataStory(ds:UUID, request: Request):
+async def update_DataStory(ds:UUID, request: Request, userdata: Annotated[dict | None, Depends(authenticated_user)]):
     data = await request.json()
     # datastory_id = data["datastory_id"]
     datastory_id = str(ds)
@@ -284,10 +240,12 @@ async def update_DataStory(ds:UUID, request: Request):
 # Question worden de uuid's gemaakt aan de client kant? Nee. Bij de eerste datastory create_new
 
 @app.post("/datastories/{datastory_id}/resources")
-async def upload_resource(datastory_id: UUID, file: UploadFile = File(...)):
+
+async def upload_resource(
+    datastory_id: UUID,userdata: Annotated[dict | None, Depends(authenticated_user)],file: UploadFile = File(...),):
     datastory_id_str = str(datastory_id)
 
-    # Bestaat de datastory?
+    # does the datastory exist?
     listUUIDS = getListUUIDs()
 
     if not datastory_id_str in listUUIDS:
@@ -305,20 +263,22 @@ async def upload_resource(datastory_id: UUID, file: UploadFile = File(...)):
     filename = os.path.basename(file.filename)
     content_type = file.content_type or ""
 
-    resources = os.path.join(DATA_LOCATION,datastory_id_str,"resources")
+    resources = os.path.join(DATA_LOCATION, datastory_id_str, "resources")
 
     if content_type.startswith("image/"):
-        store = os.path.join(resources, "images")
+        media_dir = "images"
     elif content_type.startswith("audio/"):
-        store = os.path.join(resources, "audio")
+        media_dir = "audio"
     elif content_type.startswith("video/"):
-        store = os.path.join(resources, "video")
+        media_dir = "video"
     else:
         raise HTTPException(
             status_code=415,
             detail="Unsupported media type"
         )
-    print('store', store)
+
+    store = os.path.join(resources, media_dir)
+    # print('store', store)
     os.makedirs(store, exist_ok=True)
 
     filepath = os.path.join(store, filename)
@@ -331,7 +291,7 @@ async def upload_resource(datastory_id: UUID, file: UploadFile = File(...)):
         "status": "OK",
         "filename": filename,
         "content_type": content_type,
-        "url": f"/resources/{datastory_id}/images/{filename}"
+        "url": f"/resources/{datastory_id}/{media_dir}/{filename}"
     }
 
 
@@ -348,10 +308,10 @@ async def resources(uuid: UUID, resourcetype: ResourceType, filename: str):
 
     rawpath = BASEDIR / str(uuid)  / 'resources' / str(resourcetype.value) / filename
 
-    print(rawpath)
+    # print(rawpath)
     # to let this overloading of the slash work, the Path object has to be first in the sequenze
     filepath = rawpath.resolve()
-    print(filepath)
+    # print(filepath)
     # resolve make the path absolute if relative paths are in the rawpath
 
     # TODO mime-types? Or does send_file this..
@@ -364,9 +324,6 @@ async def resources(uuid: UUID, resourcetype: ResourceType, filename: str):
         raise HTTPException(status_code=404, detail="File not found!")
 
     return FileResponse(filepath)
-
-
-
 
 
 @app.get("/datastories/{ds}/resources/{resourcetype}/{filename}")
@@ -396,7 +353,7 @@ async def get_datastory_resource(ds: UUID, resourcetype: ResourceType, filename:
             detail="Resource not found"
         )
 
-    # 5. FastAPI automatically sets media type
+    # FastAPI automatically sets media type
     return FileResponse(path=file_path)
 
 
